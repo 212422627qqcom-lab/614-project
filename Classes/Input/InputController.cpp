@@ -1,12 +1,87 @@
 ﻿#include "InputController.h"
 
-// TODO(C): 实现按键翻译。WASD 对应四个 Move 命令，也可一并支持方向键。
-// E 发 Interact，空格发 Process。Esc 在 Playing 时发 Pause，在 Paused 时发 Resume。
-// 界面不根据按键直接修改盘子、工位或订单，而是把命令交给 GameSession。
+namespace kitchen {
 
-// TODO(C): 记录已经按住的键，松开时清掉记录。
-// E、空格和 Esc 按下一次只发一条命令，排除系统长按重复事件。
-// 第一版移动也可先按一下走一步；若后续要做长按连走，用独立的移动间隔。
-// 离开场景或失去焦点时可调用 reset，避免回到窗口后出现卡键。
+using KeyCode = cocos2d::EventKeyboard::KeyCode;
 
-// 首轮自验：长按 E 或空格只触发一次。松开再按才触发第二次。
+bool InputController::onKeyPressed(KeyCode key, GamePhase phase,
+                                   GameCommand& outCommand) {
+    const int keyId = static_cast<int>(key);
+
+    // 已经处于按住状态时，直接忽略系统自动重复派发的按下事件，
+    // 保证 E、空格、Esc 以及按格移动在单次按下期间只触发一次。
+    if (!pressedKeys_.insert(keyId).second) {
+        return false;
+    }
+
+    return mapKeyToCommand(key, phase, outCommand);
+}
+
+void InputController::onKeyReleased(KeyCode key) {
+    pressedKeys_.erase(static_cast<int>(key));
+}
+
+void InputController::reset() {
+    pressedKeys_.clear();
+}
+
+bool InputController::isKeyHeld(KeyCode key) const {
+    return pressedKeys_.find(static_cast<int>(key)) != pressedKeys_.end();
+}
+
+bool InputController::mapKeyToCommand(KeyCode key, GamePhase phase,
+                                      GameCommand& outCommand) {
+    // Esc 根据当前游戏阶段决定发 Pause 还是 Resume；
+    // 未开局或已结算阶段按 Esc 不产生命令。
+    if (key == KeyCode::KEY_ESCAPE) {
+        if (phase == GamePhase::Playing) {
+            outCommand = GameCommand::Pause;
+            return true;
+        }
+        if (phase == GamePhase::Paused) {
+            outCommand = GameCommand::Resume;
+            return true;
+        }
+        return false;
+    }
+
+    // 仅在 Playing 阶段才把移动、交互、切配按键翻译为游戏命令，
+    // 避免暂停或结算画面中误触发厨房操作。
+    if (phase != GamePhase::Playing) {
+        return false;
+    }
+
+    switch (key) {
+        case KeyCode::KEY_W:
+        case KeyCode::KEY_CAPITAL_W:
+        case KeyCode::KEY_UP_ARROW:
+            outCommand = GameCommand::MoveUp;
+            return true;
+        case KeyCode::KEY_S:
+        case KeyCode::KEY_CAPITAL_S:
+        case KeyCode::KEY_DOWN_ARROW:
+            outCommand = GameCommand::MoveDown;
+            return true;
+        case KeyCode::KEY_A:
+        case KeyCode::KEY_CAPITAL_A:
+        case KeyCode::KEY_LEFT_ARROW:
+            outCommand = GameCommand::MoveLeft;
+            return true;
+        case KeyCode::KEY_D:
+        case KeyCode::KEY_CAPITAL_D:
+        case KeyCode::KEY_RIGHT_ARROW:
+            outCommand = GameCommand::MoveRight;
+            return true;
+        case KeyCode::KEY_E:
+        case KeyCode::KEY_CAPITAL_E:
+            outCommand = GameCommand::Interact;
+            return true;
+        case KeyCode::KEY_SPACE:
+            outCommand = GameCommand::Process;
+            return true;
+        default:
+            return false;
+    }
+}
+
+} // namespace kitchen
