@@ -185,3 +185,32 @@ if(LINUX OR WINDOWS)
     cocos_get_resource_path(APP_RES_DIR ${APP_NAME})
     cocos_copy_target_res(${APP_NAME} LINK_TO ${APP_RES_DIR} FOLDERS ${GAME_RES_FOLDER})
 endif()
+
+# Standalone unit test target for C's InputController (no runtime Cocos2d-x dependency)
+if(NOT ANDROID)
+    if(MSVC)
+        target_compile_options(${APP_NAME} PRIVATE /utf-8)
+    endif()
+    add_executable(InputControllerTest
+        tests/InputControllerTest.cpp
+        Classes/Input/InputController.cpp
+        Classes/Input/InputController.h
+    )
+    target_include_directories(InputControllerTest
+        PRIVATE Classes
+        PRIVATE ${COCOS2DX_ROOT_PATH}/cocos
+        PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/platform
+        PRIVATE ${COCOS2DX_ROOT_PATH}/external
+    )
+    if(MSVC)
+        target_compile_options(InputControllerTest PRIVATE /utf-8)
+    endif()
+    if(WINDOWS)
+        target_include_directories(InputControllerTest
+            PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/platform/win32
+            PRIVATE ${COCOS2DX_ROOT_PATH}/external/win32-specific/gles/include/OGLES
+            PRIVATE ${COCOS2DX_ROOT_PATH}/external/glfw3/include/win32
+        )
+        target_compile_definitions(InputControllerTest PRIVATE WIN32 _WINDOWS)
+    endif()
+endif()
