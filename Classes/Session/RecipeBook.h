@@ -1,17 +1,17 @@
-#pragma once
+ï»¿#pragma once
 
 #include "../Common/KitchenTypes.h"
 
 namespace kitchen {
 
-// B ¸ºÔğµÄ²ËÆ×²éÑ¯ÓëÅĞ¶¨¡£Åä·½¡¢µÃ·ÖºÍ¶©µ¥¿¨ËùĞèµÄÊ³²ÄÓ¦À´×ÔÍ¬Ò»·İÅäÖÃ¡£
+// B è´Ÿè´£çš„èœè°±æŸ¥è¯¢ä¸åˆ¤å®šã€‚é…æ–¹ã€å¾—åˆ†å’Œè®¢å•å¡æ‰€éœ€çš„é£Ÿæåº”æ¥è‡ªåŒä¸€ä»½é…ç½®ã€‚
 struct Recipe {
   std::vector<Ingredient> required;
   int point;
 };
 class RecipeBook {
 public:
-    // ¾«È·Æ¥ÅäÕûÅÌÊ³²Ä¡£Æ¥Åä³É¹¦Ê±²ÅĞ´Èë outDish¡£
+    // ç²¾ç¡®åŒ¹é…æ•´ç›˜é£Ÿæã€‚åŒ¹é…æˆåŠŸæ—¶æ‰å†™å…¥ outDishã€‚
     bool match(const Plate& plate, DishId& outDish) const;
     int points(DishId dish) const;
     std::vector<Ingredient> required(DishId dish) const;

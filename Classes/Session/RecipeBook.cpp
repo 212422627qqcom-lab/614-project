@@ -1,4 +1,4 @@
-#include "RecipeBook.h"
+ï»¿#include "RecipeBook.h"
 #include <map>
 #include <algorithm>
 #include <utility>
@@ -7,12 +7,12 @@
 using namespace kitchen;
 
 
-// TODO(B): ÏÈ×ö·¬ÇÑÌÀÅĞ¶¨£¬ÔÙ²¹ÆëÆäÓàÁ½µÀ²Ë¡£
-// Åä·½Ô¼¶¨£º
-//   TomatoSoup   = Tomato + Cooked£¬1 ·İ£¬40 ·Ö¡£
-//   Salad        = Tomato + Chopped ºÍ Lettuce + Chopped£¬¸÷ 1 ·İ£¬20 ·Ö¡£
-//   BakedPotato  = Potato + Cooked£¬1 ·İ£¬30 ·Ö¡£
-// ÓÃÍ¬Ò»·İÅä·½ÅäÖÃ»Ø´ğ match¡¢points ºÍ required£¬±ÜÃâ½çÃæÏÔÊ¾µÄÅä·½ÓëÊµ¼ÊÅĞ¶¨²»Í¬¡£
+// TODO(B): å…ˆåšç•ªèŒ„æ±¤åˆ¤å®šï¼Œå†è¡¥é½å…¶ä½™ä¸¤é“èœã€‚
+// é…æ–¹çº¦å®šï¼š
+//   TomatoSoup   = Tomato + Cookedï¼Œ1 ä»½ï¼Œ40 åˆ†ã€‚
+//   Salad        = Tomato + Chopped å’Œ Lettuce + Choppedï¼Œå„ 1 ä»½ï¼Œ20 åˆ†ã€‚
+//   BakedPotato  = Potato + Cookedï¼Œ1 ä»½ï¼Œ30 åˆ†ã€‚
+// ç”¨åŒä¸€ä»½é…æ–¹é…ç½®å›ç­” matchã€points å’Œ requiredï¼Œé¿å…ç•Œé¢æ˜¾ç¤ºçš„é…æ–¹ä¸å®é™…åˆ¤å®šä¸åŒã€‚
 std::map<DishId, Recipe> recipes = {
     {DishId::TomatoSoup, Recipe{{{FoodType::Tomato, FoodState::Cooked}}, 40}},
     {DishId::Salad, Recipe{{{FoodType::Tomato, FoodState::Chopped},
@@ -22,13 +22,13 @@ std::map<DishId, Recipe> recipes = {
 
 
 
-// TODO(B): ÊµÏÖ RecipeBook::match¡£
-// ÏÈ±È½ÏÕûÅÌÊ³²Ä×ÜÊı£¬ÔÙ°´¡°Ê³²ÄÖÖÀà + ¼Ó¹¤×´Ì¬¡±ºË¶Ô¸÷×Ô³öÏÖµÄ´ÎÊı¡£
-// ÀıÈçÇĞ·¬ÇÑºÍÇĞÉú²ËÏÈ·ÅÄÄ¸ö¶¼ÄÜÆ¥Åä£»Á½·İÇĞ·¬ÇÑ²»ÄÜ¶¥ÌæÒ»·İÇĞÉú²Ë¡£
-// ¿ÕÅÌ¡¢È±ÁÏ¡¢¶àÁÏ¡¢×´Ì¬²»·ûºÍÉÕ½¹Ê³²Ä¶¼²»ÄÜÆ¥Åä¡£³É¹¦Ê±Ğ´ outDish£¬ÔÙ·µ»Ø true¡£
-// ÅĞ¶¨Ö»¶Á²ÍÅÌ¡£ÌáÊ¾¡°ÒÑÉÕ½¹¡±ÒÔ¼°ÊÇ·ñÊÕÅÌ£¬ÓÉ GameSession ÔÚ½»¸¶Ê±´¦Àí¡£
+// TODO(B): å®ç° RecipeBook::matchã€‚
+// å…ˆæ¯”è¾ƒæ•´ç›˜é£Ÿææ€»æ•°ï¼Œå†æŒ‰â€œé£Ÿæç§ç±» + åŠ å·¥çŠ¶æ€â€æ ¸å¯¹å„è‡ªå‡ºç°çš„æ¬¡æ•°ã€‚
+// ä¾‹å¦‚åˆ‡ç•ªèŒ„å’Œåˆ‡ç”Ÿèœå…ˆæ”¾å“ªä¸ªéƒ½èƒ½åŒ¹é…ï¼›ä¸¤ä»½åˆ‡ç•ªèŒ„ä¸èƒ½é¡¶æ›¿ä¸€ä»½åˆ‡ç”Ÿèœã€‚
+// ç©ºç›˜ã€ç¼ºæ–™ã€å¤šæ–™ã€çŠ¶æ€ä¸ç¬¦å’Œçƒ§ç„¦é£Ÿæéƒ½ä¸èƒ½åŒ¹é…ã€‚æˆåŠŸæ—¶å†™ outDishï¼Œå†è¿”å› trueã€‚
+// åˆ¤å®šåªè¯»é¤ç›˜ã€‚æç¤ºâ€œå·²çƒ§ç„¦â€ä»¥åŠæ˜¯å¦æ”¶ç›˜ï¼Œç”± GameSession åœ¨äº¤ä»˜æ—¶å¤„ç†ã€‚
 using IngredientKey = std::pair<FoodType,FoodState>;
-using IngredientCounts = std::map<IngredientKey, int>;//¼ÆÊı
+using IngredientCounts = std::map<IngredientKey, int>;//è®¡æ•°
 
 IngredientCounts CountProcess(const std::vector<Ingredient>& plate) {
   IngredientCounts count;
@@ -41,7 +41,7 @@ IngredientCounts CountProcess(const std::vector<Ingredient>& plate) {
 
 
 bool RecipeBook::match(const Plate &plate, DishId &outDish) const {
-    //ÅĞ¶ÏÊıÁ¿ÊÇ·ñÏà·û
+    //åˆ¤æ–­æ•°é‡æ˜¯å¦ç›¸ç¬¦
   bool if_counts_equal = false;
   for (const auto &entry : recipes) {
     if (entry.second.required.size() == plate.ingredients.size()) {
@@ -77,7 +77,7 @@ std::vector<Ingredient> RecipeBook::required(DishId dish) const {
   try {
     
     if (it == recipes.end()) {
-      throw std::invalid_argument("ÎŞĞ§²ËÆ·");
+      throw std::invalid_argument("æ— æ•ˆèœå“");
     } 
     
   
@@ -89,15 +89,15 @@ std::vector<Ingredient> RecipeBook::required(DishId dish) const {
   return it->second.required;
 
 }
-// TODO(B): ÊµÏÖ RecipeBook::points / RecipeBook::required¡£
-// points °´ÒÑÃ÷È·µÄ²ËÃû·µ»Ø»ù´¡·Ö£»required ·µ»ØÅä·½ÖĞµÄÊ³²Ä¸±±¾£¬¹©¶©µ¥¿¨ÏÔÊ¾¡£
-// ÕâÁ½¸ö²éÑ¯²»·¢µ¥¡¢²»¼Æ·Ö£¬Ò²²»ÒÀÀµ½çÃæ»òÓÎÏ·Ê±¼ä¡£
+// TODO(B): å®ç° RecipeBook::points / RecipeBook::requiredã€‚
+// points æŒ‰å·²æ˜ç¡®çš„èœåè¿”å›åŸºç¡€åˆ†ï¼›required è¿”å›é…æ–¹ä¸­çš„é£Ÿæå‰¯æœ¬ï¼Œä¾›è®¢å•å¡æ˜¾ç¤ºã€‚
+// è¿™ä¸¤ä¸ªæŸ¥è¯¢ä¸å‘å•ã€ä¸è®¡åˆ†ï¼Œä¹Ÿä¸ä¾èµ–ç•Œé¢æˆ–æ¸¸æˆæ—¶é—´ã€‚
 int RecipeBook::points(DishId dish) const{
   auto it = recipes.find(dish);
   try {
 
     if (it == recipes.end()) {
-      throw std::invalid_argument("ÎŞĞ§²ËÆ·");
+      throw std::invalid_argument("æ— æ•ˆèœå“");
     }
 
   } catch (const std::invalid_argument &e) {
@@ -107,5 +107,5 @@ int RecipeBook::points(DishId dish) const{
   return it->second.point;
 
 }
-    // Ê×ÂÖ×ÔÑé£ºÖó·¬ÇÑµ¥·İÆ¥Åä TomatoSoup ÇÒ»ù´¡·ÖÊÇ 40£»Éú·¬ÇÑ¡¢ÉÕ½¹·¬ÇÑºÍË«·İ
-// Öó·¬ÇÑ¶¼²»ÄÜÆ¥Åä¡£²¹ÆëÉ³À­ºó£¬½»»»Á½·İÊ³²ÄµÄ×°ÅÌË³Ğò£¬½á¹ûÓ¦Ò»ÖÂ¡£
+    // é¦–è½®è‡ªéªŒï¼šç…®ç•ªèŒ„å•ä»½åŒ¹é… TomatoSoup ä¸”åŸºç¡€åˆ†æ˜¯ 40ï¼›ç”Ÿç•ªèŒ„ã€çƒ§ç„¦ç•ªèŒ„å’ŒåŒä»½
+// ç…®ç•ªèŒ„éƒ½ä¸èƒ½åŒ¹é…ã€‚è¡¥é½æ²™æ‹‰åï¼Œäº¤æ¢ä¸¤ä»½é£Ÿæçš„è£…ç›˜é¡ºåºï¼Œç»“æœåº”ä¸€è‡´ã€‚

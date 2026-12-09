@@ -1,8 +1,36 @@
 ﻿#include "LevelLoader.h"
-
+using namespace kitchen;
 // TODO(B): 实现 loadLevel(levelId, out)，按编号提供 LevelConfig。
 // 每个关卡填好 id、layout、durationSec、targetScore 和 orderSchedule。
 // 这是静态关卡配置。订单列表、分数、倒计时和工位进度由开局时的各模块重新创建。
+bool kitchen::loadLevel(int levelId, LevelConfig& out) {
+  LevelConfig level{};
+  level.id = levelId;
+
+	switch (levelId) {
+  case 1:
+    level.layout.tiles = kLevel1Tiles;
+    level.layout.spawn = kLevel1Spawn;
+    level.layout.initialFacing = kLevel1InitialFacing;
+    level.durationSec = kLevel1DurationSec;
+    level.targetScore = kLevel1TargetScore;
+    level.orderSchedule = kLevel1OrderSchedule;
+    break;
+  case 2:
+  
+level.layout.tiles = kLevel2Tiles;
+    level.layout.spawn = kLevel2Spawn;
+    level.layout.initialFacing = kLevel2InitialFacing;
+    level.durationSec = kLevel2DurationSec;
+    level.targetScore = kLevel2TargetScore;
+    level.orderSchedule = kLevel2OrderSchedule;
+    break;
+  default:
+    return false;
+  }
+  out = level;
+  return true;
+}
 
 // TODO(B): 首轮先提供关卡 1，保证可以按连贯路线完成一份番茄汤。
 // 地图应有番茄箱 T、切配台 C、炉子 H、盘架 B、装盘台 A 和出餐口 S。
