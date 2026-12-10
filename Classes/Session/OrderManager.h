@@ -26,9 +26,10 @@ public:
 
     // 查找编号最小的有效同菜订单；没找到时返回 0。
     int findOldestActive(DishId dish, double nowSec) const;
-    bool complete(int orderId, double nowSec);
+    bool complete(int orderId, double nowSec);//设定订单完成状态，把对应id从activeorders里移除
 
-    std::vector<OrderSnapshot> snapshot(
+    std::vector<OrderSnapshot> snapshot// 当前订单要求的食材和加工状态，供订单卡显示。
+    (
         double nowSec, const RecipeBook& recipes) const;
 };
 
