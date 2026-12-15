@@ -12,9 +12,13 @@ struct GridPos {
 };
 
 enum class Direction { Up, Down, Left, Right };
-enum class FoodType { Tomato, Lettuce, Potato };
+enum class FoodType { Tomato, Lettuce, Potato, Beef };
 enum class FoodState { Raw, Chopped, Cooked, Burnt };
-enum class DishId { TomatoSoup, Salad, BakedPotato };
+enum class DishId {
+    TomatoSoup, Salad, BakedPotato,
+    Steak,                  // 牛排
+    TomatoPotatoBeefStew    // 番茄土豆牛腩
+};
 
 struct Ingredient {
     FoodType type;
@@ -37,7 +41,7 @@ struct ItemSnapshot {
 
 enum class StationKind {
     None, TomatoBox, LettuceBox, PotatoBox, PlateRack, CuttingBoard,
-    Stove, PlatingTable, Counter, Serve, Trash
+    Stove, PlatingTable, Counter, Serve, Trash, BeefBox
 };
 
 enum class HeatPhase { None, Heating, Ready, Burnt };
