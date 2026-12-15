@@ -11,7 +11,7 @@
 //   0 = C 独立自验模式（使用内置 MockSessionBridge，不依赖 B 的 GameSession 实现）
 //   1 = 团队联调模式（接入 B 的真实 GameSession；需等待 B 合并 GameSession.cpp）
 #ifndef KITCHEN_USE_REAL_SESSION
-#define KITCHEN_USE_REAL_SESSION 0
+#define KITCHEN_USE_REAL_SESSION 1
 #endif
 
 #if KITCHEN_USE_REAL_SESSION
@@ -23,8 +23,8 @@ namespace kitchen {
 namespace {
 
 constexpr const char* kUiFont = "Microsoft YaHei";
-constexpr double kStoveReadySec = 5.0;
-constexpr double kStoveBurntSec = 8.0;
+constexpr double kUiStoveReadySec = 5.0;
+constexpr double kUiStoveBurntSec = 8.0;
 
 #if KITCHEN_USE_REAL_SESSION
 
@@ -124,10 +124,10 @@ public:
                 st.item.kind == ItemKind::Ingredient &&
                 st.heatPhase != HeatPhase::None) {
                 st.heatElapsedSec += static_cast<double>(dtSec);
-                if (st.heatElapsedSec >= kStoveBurntSec) {
+                if (st.heatElapsedSec >= kUiStoveBurntSec) {
                     st.heatPhase = HeatPhase::Burnt;
                     st.item.ingredient.state = FoodState::Burnt;
-                } else if (st.heatElapsedSec >= kStoveReadySec) {
+                } else if (st.heatElapsedSec >= kUiStoveReadySec) {
                     st.heatPhase = HeatPhase::Ready;
                     st.item.ingredient.state = FoodState::Cooked;
                 }
@@ -866,10 +866,10 @@ void GameScene::render(const GameSnapshot& state) {
             float ratio = 1.0f;
             cocos2d::Color4F fill(0.98f, 0.62f, 0.15f, 1.0f);
             if (st.heatPhase == HeatPhase::Heating) {
-                ratio = static_cast<float>(std::min(1.0, st.heatElapsedSec / kStoveReadySec));
+                ratio = static_cast<float>(std::min(1.0, st.heatElapsedSec / kUiStoveReadySec));
             } else if (st.heatPhase == HeatPhase::Ready) {
                 ratio = static_cast<float>(std::min(
-                    1.0, (st.heatElapsedSec - kStoveReadySec) / (kStoveBurntSec - kStoveReadySec)));
+                    1.0, (st.heatElapsedSec - kUiStoveReadySec) / (kUiStoveBurntSec - kUiStoveReadySec)));
                 fill = cocos2d::Color4F(0.25f, 0.92f, 0.35f, 1.0f);
             } else if (st.heatPhase == HeatPhase::Burnt) {
                 ratio = 1.0f;
