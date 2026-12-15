@@ -1,4 +1,4 @@
-#include "Station.h"
+ï»¿#include "Station.h"
 
 #include <utility>
 
@@ -7,24 +7,24 @@
 namespace kitchen {
 
     namespace {
-        // Ò»Ìõ"ÔÊĞíÉÏÂ¯"µÄ¹æÔò£ºÊ³²ÄÖÖÀà + ±ØĞë´¦ÓÚµÄ¼Ó¹¤×´Ì¬¡£
+        // ä¸€æ¡"å…è®¸ä¸Šç‚‰"çš„è§„åˆ™ï¼šé£Ÿæç§ç±» + å¿…é¡»å¤„äºçš„åŠ å·¥çŠ¶æ€ã€‚
         struct CookRule {
             FoodType type;
             FoodState state;
         };
 
-        // Â¯×Ó½ÓÊÕµÄ×éºÏ¡£ĞÂÔöÊ³²ÄÈôÒªÔÊĞí¼ÓÈÈ£¬Ö»ÔÚÕâÕÅ±íÀï¼ÓÒ»ĞĞ£¬
-        // ²»ĞèÒª»ØÀ´¸ÄÈÎºÎÅĞ¶ÏÂß¼­¡£
-        //   ÇĞºÃµÄ·¬ÇÑ -> ÊìµÄ·¬ÇÑ£¨·¬ÇÑÌÀµÄÔ­ÁÏ£©
-        //   ÉúÍÁ¶¹     -> ÊìµÄÍÁ¶¹£¨¿¾ÍÁ¶¹µÄÔ­ÁÏ£©
-        // Éú·¬ÇÑ¹ÊÒâ²»ÊÕ£ºÖ±½Ó¼ÓÈÈ 5 Ãë»áµÃµ½"ÊìµÄ·¬ÇÑ"£¬
-        // ¿´ÆğÀ´ÄÜ½»¡¢ÆäÊµÊÇ´íµÄ²Ë£¬±ØĞëÔÚÕâÀïÀ¹×¡¡£
+        // ç‚‰å­æ¥æ”¶çš„ç»„åˆã€‚æ–°å¢é£Ÿæè‹¥è¦å…è®¸åŠ çƒ­ï¼Œåªåœ¨è¿™å¼ è¡¨é‡ŒåŠ ä¸€è¡Œï¼Œ
+        // ä¸éœ€è¦å›æ¥æ”¹ä»»ä½•åˆ¤æ–­é€»è¾‘ã€‚
+        //   åˆ‡å¥½çš„ç•ªèŒ„ -> ç†Ÿçš„ç•ªèŒ„ï¼ˆç•ªèŒ„æ±¤çš„åŸæ–™ï¼‰
+        //   ç”ŸåœŸè±†     -> ç†Ÿçš„åœŸè±†ï¼ˆçƒ¤åœŸè±†çš„åŸæ–™ï¼‰
+        // ç”Ÿç•ªèŒ„æ•…æ„ä¸æ”¶ï¼šç›´æ¥åŠ çƒ­ 5 ç§’ä¼šå¾—åˆ°"ç†Ÿçš„ç•ªèŒ„"ï¼Œ
+        // çœ‹èµ·æ¥èƒ½äº¤ã€å…¶å®æ˜¯é”™çš„èœï¼Œå¿…é¡»åœ¨è¿™é‡Œæ‹¦ä½ã€‚
         constexpr CookRule kCookableRules[] = {
             { FoodType::Tomato, FoodState::Chopped },
             { FoodType::Potato, FoodState::Raw },
         };
 
-        // ²é±íÅĞ¶ÏÕâ·İÊ³²ÄÄÜ·ñ·Å½øÂ¯×Ó¡£Ö»×ö²éÑ¯£¬²»¸Ä±äÈÎºÎ×´Ì¬¡£
+        // æŸ¥è¡¨åˆ¤æ–­è¿™ä»½é£Ÿæèƒ½å¦æ”¾è¿›ç‚‰å­ã€‚åªåšæŸ¥è¯¢ï¼Œä¸æ”¹å˜ä»»ä½•çŠ¶æ€ã€‚
         bool IsCookable(const Ingredient& food) {
             for (const CookRule& rule : kCookableRules) {
                 if (rule.type == food.type && rule.state == food.state) {
@@ -35,10 +35,10 @@ namespace kitchen {
         }
     }  // namespace
 
-// DONE(A): ÔÚÕâÀïÊµÏÖ¹¤Î»µÄ¹«¹²ĞĞÎªÓë¸÷Àà¹¤Î»¹æÔò£¬¿ÉÒÔ°´ĞèÒª²ğµ½µ¥¶ÀÎÄ¼ş¡£
-// Ä¬ÈÏµÄ process ¸ø²»¿ÉÇĞÅäµÄ¹¤Î»·µ»ØÊ§°Ü£¬Ä¬ÈÏ update ²»ÍÆ½øÈÎºÎ×´Ì¬¡£
-// ¹¤Î»¿ìÕÕÒªĞ´Î»ÖÃ¡¢ÖÖÀà¡¢µ±Ç°ÎïÆ·ºÍ½ø¶È¡£·ÇÇĞÅäÌ¨µÄ cutSteps Îª 0£¬·ÇÂ¯×ÓµÄ
-// heatPhase Îª None¡£È¡¡¢·ÅÊ§°ÜÊ±±£ÁôÔ­ÊÖ³ÖÎïºÍÌ¨ÃæÄÚÈİ¡£
+// DONE(A): åœ¨è¿™é‡Œå®ç°å·¥ä½çš„å…¬å…±è¡Œä¸ºä¸å„ç±»å·¥ä½è§„åˆ™ï¼Œå¯ä»¥æŒ‰éœ€è¦æ‹†åˆ°å•ç‹¬æ–‡ä»¶ã€‚
+// é»˜è®¤çš„ process ç»™ä¸å¯åˆ‡é…çš„å·¥ä½è¿”å›å¤±è´¥ï¼Œé»˜è®¤ update ä¸æ¨è¿›ä»»ä½•çŠ¶æ€ã€‚
+// å·¥ä½å¿«ç…§è¦å†™ä½ç½®ã€ç§ç±»ã€å½“å‰ç‰©å“å’Œè¿›åº¦ã€‚éåˆ‡é…å°çš„ cutSteps ä¸º 0ï¼Œéç‚‰å­çš„
+// heatPhase ä¸º Noneã€‚å–ã€æ”¾å¤±è´¥æ—¶ä¿ç•™åŸæ‰‹æŒç‰©å’Œå°é¢å†…å®¹ã€‚
     ItemSnapshot makeIngredient(FoodType type) { return makeIngredient(type, FoodState::Raw); }
 
     ItemSnapshot makeIngredient(FoodType type, FoodState state) {
@@ -52,23 +52,23 @@ namespace kitchen {
     ItemSnapshot makePlate() {
         ItemSnapshot item{};
         item.kind = ItemKind::Plate;
-        // ¿ÕÅÌµÄ ingredients ±£³Ö¿ÕÁĞ±í£¬ÕâÊÇ½Ó¿ÚÔ¼¶¨ÀïÃ÷È·ÒªÇóµÄ¡£
+        // ç©ºç›˜çš„ ingredients ä¿æŒç©ºåˆ—è¡¨ï¼Œè¿™æ˜¯æ¥å£çº¦å®šé‡Œæ˜ç¡®è¦æ±‚çš„ã€‚
         return item;
     }
 
     Station::Station(GridPos pos, StationKind kind) : pos_(pos), kind_(kind) {}
 
-    // ĞéÎö¹¹±ØĞëÓĞ¶¨Òå£¬·ñÔòÁ´½ÓÆÚ»áÈ±·ûºÅ¡£
+    // è™šææ„å¿…é¡»æœ‰å®šä¹‰ï¼Œå¦åˆ™é“¾æ¥æœŸä¼šç¼ºç¬¦å·ã€‚
     Station::~Station() = default;
 
     GridPos Station::position() const { return pos_; }
 
     StationKind Station::kind() const { return kind_; }
 
-    // Ä¬ÈÏÊµÏÖ£ºÕâÀï²»ÄÜÇĞ£¬½»¸ø×ÓÀà¸²¸Ç¡£
+    // é»˜è®¤å®ç°ï¼šè¿™é‡Œä¸èƒ½åˆ‡ï¼Œäº¤ç»™å­ç±»è¦†ç›–ã€‚
     ActionResult Station::process() { return ActionResult{ ActionCode::InvalidItem, 0 }; }
 
-    // Ä¬ÈÏÊµÏÖ£ºÕâ¸ö¹¤Î»²»ĞèÒª°´Ê±¼äÍÆ½ø¡£
+    // é»˜è®¤å®ç°ï¼šè¿™ä¸ªå·¥ä½ä¸éœ€è¦æŒ‰æ—¶é—´æ¨è¿›ã€‚
     void Station::update(double /*nowSec*/) {}
 
     void Station::putDownFrom(Player& player) {
@@ -92,16 +92,16 @@ namespace kitchen {
         return snap;
     }
 
-// DONE(A): È¡ÁÏÏä¡¢ÅÌ¼ÜºÍÆÕÍ¨Ì¨Ãæ¡£
-// ¿ÕÊÖ²ÅÄÜ´ÓÈ¡ÁÏÏäÈ¡¶ÔÓ¦µÄ Raw Ê³²Ä£¬»ò´ÓÅÌ¼ÜÄÃ¿ÕÅÌ¡£ÆÕÍ¨Ì¨ÃæÖ»ÓĞÒ»¸ö²Û£¬
-// ¿ÕÊÖ¿ÉÒÔÈ¡×ß²ÛÀïµÄÎïÆ·£¬ÊÖ³ÖÎïÆ·¿ÉÒÔ·Å½ø¿Õ²Û¡£±»Õ¼ÓÃÊ±·´À¡ StationOccupied¡£
+// DONE(A): å–æ–™ç®±ã€ç›˜æ¶å’Œæ™®é€šå°é¢ã€‚
+// ç©ºæ‰‹æ‰èƒ½ä»å–æ–™ç®±å–å¯¹åº”çš„ Raw é£Ÿæï¼Œæˆ–ä»ç›˜æ¶æ‹¿ç©ºç›˜ã€‚æ™®é€šå°é¢åªæœ‰ä¸€ä¸ªæ§½ï¼Œ
+// ç©ºæ‰‹å¯ä»¥å–èµ°æ§½é‡Œçš„ç‰©å“ï¼Œæ‰‹æŒç‰©å“å¯ä»¥æ”¾è¿›ç©ºæ§½ã€‚è¢«å ç”¨æ—¶åé¦ˆ StationOccupiedã€‚
 
     SupplyStation::SupplyStation(GridPos pos, StationKind kind, const ItemSnapshot& supply)
         : Station(pos, kind), supply_(supply) {
     }
 
     ActionResult SupplyStation::interact(Player& player, double /*nowSec*/) {
-        // ÊÖ³Ö²ÛÖ»ÓĞÒ»¸ö£¬±ØĞë¿ÕÊÖ²ÅÄÜÈ¡»õ¡£
+        // æ‰‹æŒæ§½åªæœ‰ä¸€ä¸ªï¼Œå¿…é¡»ç©ºæ‰‹æ‰èƒ½å–è´§ã€‚
         if (player.heldItem().kind != ItemKind::None) {
             return ActionResult{ ActionCode::HandsFull, 0 };
         }
@@ -122,11 +122,11 @@ namespace kitchen {
         if (slot_empty && hands_empty) {
             return ActionResult{ ActionCode::StationEmpty, 0 };
         }
-        if (slot_empty) {  // ¿Õ²Û + ÊÖ³ÖÎï ¡ú ·ÅÏÂ
+        if (slot_empty) {  // ç©ºæ§½ + æ‰‹æŒç‰© â†’ æ”¾ä¸‹
             putDownFrom(player);
             return ActionResult{ ActionCode::Ok, 0 };
         }
-        if (hands_empty) {  // ÓĞÎï + ¿ÕÊÖ ¡ú È¡×ß
+        if (hands_empty) {  // æœ‰ç‰© + ç©ºæ‰‹ â†’ å–èµ°
             pickUpTo(player);
             return ActionResult{ ActionCode::Ok, 0 };
         }
@@ -137,11 +137,11 @@ namespace kitchen {
         return buildSnapshot(0, HeatPhase::None, 0.0);
     }
 
-// DONE(A): ÇĞÅäÌ¨ºÍÂ¯×Ó¡£
-// ÇĞÅäÌ¨Ö»½ÓÊÕ¿ÉÇĞÊ³²Ä£¬Ã¿´Î Process Ôö¼ÓÒ»²½£¬µÚÈı²½±äÎª Chopped¡£
-// Â¯×Ó½ÓÊÕÇĞºÃµÄ·¬ÇÑ»òÉúÍÁ¶¹£¬·ÅÈëÊ±¼ÇÂ¼ nowSec¡£elapsed >= 5 Ãë±äÎª Cooked£¬
-// elapsed >= 8 Ãë±äÎª Burnt¡£ÅĞ¶ÏÊ±ÒÔÉÕ½¹ãĞÖµÓÅÏÈ£¬±ÜÃâ¿ç¹ıÁ½µÀãĞÖµÊ±×´Ì¬´íÎó¡£
-// »¹ÔÚ¼ÓÈÈÊ±³¢ÊÔÈ¡³ö£¬¸ø³ö HeatingInProgress¡£Íê³É»òÉÕ½¹ºó¿ÉÈ¡×ß£¬¹¤Î»¸´Î»¡£
+// DONE(A): åˆ‡é…å°å’Œç‚‰å­ã€‚
+// åˆ‡é…å°åªæ¥æ”¶å¯åˆ‡é£Ÿæï¼Œæ¯æ¬¡ Process å¢åŠ ä¸€æ­¥ï¼Œç¬¬ä¸‰æ­¥å˜ä¸º Choppedã€‚
+// ç‚‰å­æ¥æ”¶åˆ‡å¥½çš„ç•ªèŒ„æˆ–ç”ŸåœŸè±†ï¼Œæ”¾å…¥æ—¶è®°å½• nowSecã€‚elapsed >= 5 ç§’å˜ä¸º Cookedï¼Œ
+// elapsed >= 8 ç§’å˜ä¸º Burntã€‚åˆ¤æ–­æ—¶ä»¥çƒ§ç„¦é˜ˆå€¼ä¼˜å…ˆï¼Œé¿å…è·¨è¿‡ä¸¤é“é˜ˆå€¼æ—¶çŠ¶æ€é”™è¯¯ã€‚
+// è¿˜åœ¨åŠ çƒ­æ—¶å°è¯•å–å‡ºï¼Œç»™å‡º HeatingInProgressã€‚å®Œæˆæˆ–çƒ§ç„¦åå¯å–èµ°ï¼Œå·¥ä½å¤ä½ã€‚
     CuttingStation::CuttingStation(GridPos pos) : Station(pos, StationKind::CuttingBoard) {}
 
     ActionResult CuttingStation::interact(Player& player, double /*nowSec*/) {
@@ -151,12 +151,12 @@ namespace kitchen {
             if (held.kind == ItemKind::None) {
                 return ActionResult{ ActionCode::StationEmpty, 0 };
             }
-            // ²Ë°åÖ»ÊÕÉúÊ³²Ä£ºÅÌ·Å²»ÉÏÀ´£¬ÊìµÄºÍ½¹µÄÒ²Ã»±ØÒªÔÙÇĞ¡£
+            // èœæ¿åªæ”¶ç”Ÿé£Ÿæï¼šç›˜æ”¾ä¸ä¸Šæ¥ï¼Œç†Ÿçš„å’Œç„¦çš„ä¹Ÿæ²¡å¿…è¦å†åˆ‡ã€‚
             if (held.kind != ItemKind::Ingredient || held.ingredient.state != FoodState::Raw) {
                 return ActionResult{ ActionCode::InvalidItem, 0 };
             }
             putDownFrom(player);
-            cut_steps_ = 0;  // ĞÂ·ÅÉÏÀ´µÄÊ³²Ä´ÓµÚ 0 µ¶¿ªÊ¼
+            cut_steps_ = 0;  // æ–°æ”¾ä¸Šæ¥çš„é£Ÿæä»ç¬¬ 0 åˆ€å¼€å§‹
             return ActionResult{ ActionCode::Ok, 0 };
         }
 
@@ -164,21 +164,21 @@ namespace kitchen {
             return ActionResult{ ActionCode::StationOccupied, 0 };
         }
         pickUpTo(player);
-        cut_steps_ = 0;  // È¡×ßµÈÓÚ·ÅÆú±¾´ÎÇĞÅä½ø¶È
+        cut_steps_ = 0;  // å–èµ°ç­‰äºæ”¾å¼ƒæœ¬æ¬¡åˆ‡é…è¿›åº¦
         return ActionResult{ ActionCode::Ok, 0 };
     }
 
     ActionResult CuttingStation::process() {
         if (content_.kind != ItemKind::Ingredient) {
-            return ActionResult{ ActionCode::InvalidItem, 0 };  // Ì¨ÉÏÃ»¶«Î÷
+            return ActionResult{ ActionCode::InvalidItem, 0 };  // å°ä¸Šæ²¡ä¸œè¥¿
         }
         if (content_.ingredient.state != FoodState::Raw) {
-            return ActionResult{ ActionCode::InvalidItem, 0 };  // ÒÑ¾­ÇĞ¹ı/Êì¹ı£¬²»ÄÜÔÙÇĞ
+            return ActionResult{ ActionCode::InvalidItem, 0 };  // å·²ç»åˆ‡è¿‡/ç†Ÿè¿‡ï¼Œä¸èƒ½å†åˆ‡
         }
 
         ++cut_steps_;
         if (cut_steps_ >= kCutStepsToFinish) {
-            cut_steps_ = kCutStepsToFinish;  // ·â¶¥£ºµÚ 4 µ¶²»»áÔÙ¸Ä±äÈÎºÎ×´Ì¬
+            cut_steps_ = kCutStepsToFinish;  // å°é¡¶ï¼šç¬¬ 4 åˆ€ä¸ä¼šå†æ”¹å˜ä»»ä½•çŠ¶æ€
             content_.ingredient.state = FoodState::Chopped;
             return ActionResult{ ActionCode::CutReady, 0 };
         }
@@ -199,9 +199,9 @@ namespace kitchen {
                 return ActionResult{ ActionCode::StationEmpty, 0 };
             }
             if (heat_phase_ == HeatPhase::Heating) {
-                return ActionResult{ ActionCode::HeatingInProgress, 0 };  // »¹ÔÚ¼ÓÈÈ£¬²»ÄÜÈ¡
+                return ActionResult{ ActionCode::HeatingInProgress, 0 };  // è¿˜åœ¨åŠ çƒ­ï¼Œä¸èƒ½å–
             }
-            // Ready ºÍ Burnt ¶¼ÄÜÈ¡×ß£»½¹µôµÄÊ³²Ä¿ÉÒÔÄÃÈ¥À¬»øÍ°´¦Àí¡£
+            // Ready å’Œ Burnt éƒ½èƒ½å–èµ°ï¼›ç„¦æ‰çš„é£Ÿæå¯ä»¥æ‹¿å»åƒåœ¾æ¡¶å¤„ç†ã€‚
             pickUpTo(player);
             heat_phase_ = HeatPhase::None;
             heat_elapsed_sec_ = 0.0;
@@ -213,12 +213,12 @@ namespace kitchen {
             return ActionResult{ ActionCode::StationOccupied, 0 };
         }
         if (held.kind != ItemKind::Ingredient) {
-            return ActionResult{ ActionCode::InvalidItem, 0 };  // ÕûÅÌ²»ÄÜÉÏÂ¯
+            return ActionResult{ ActionCode::InvalidItem, 0 };  // æ•´ç›˜ä¸èƒ½ä¸Šç‚‰
         }
 
-        // Ö»ÊÕ±íÀïµÇ¼Ç¹ıµÄ×éºÏ£¨ÇĞºÃµÄ·¬ÇÑ¡¢ÉúÍÁ¶¹£©¡£Éú·¬ÇÑÖ±½Ó·ÅÉÏÈ¥»áÔÚ
-        // 5 Ãëºó±ä³É"ÊìµÄ·¬ÇÑ"£¬¿´ÆğÀ´ÄÜ½»£¬ÆäÊµÊÇ´íµÄ£¬ËùÒÔ±ØĞëÀ¹×¡¡£
-        // ÔÊĞíµÄ×éºÏ¼¯ÖĞÔÚÎÄ¼ş¶¥²¿µÄ kCookableRules Àï£¬ĞÂÔöÊ³²Ä²»ÓÃ¸ÄÕâÀï¡£
+        // åªæ”¶è¡¨é‡Œç™»è®°è¿‡çš„ç»„åˆï¼ˆåˆ‡å¥½çš„ç•ªèŒ„ã€ç”ŸåœŸè±†ï¼‰ã€‚ç”Ÿç•ªèŒ„ç›´æ¥æ”¾ä¸Šå»ä¼šåœ¨
+        // 5 ç§’åå˜æˆ"ç†Ÿçš„ç•ªèŒ„"ï¼Œçœ‹èµ·æ¥èƒ½äº¤ï¼Œå…¶å®æ˜¯é”™çš„ï¼Œæ‰€ä»¥å¿…é¡»æ‹¦ä½ã€‚
+        // å…è®¸çš„ç»„åˆé›†ä¸­åœ¨æ–‡ä»¶é¡¶éƒ¨çš„ kCookableRules é‡Œï¼Œæ–°å¢é£Ÿæä¸ç”¨æ”¹è¿™é‡Œã€‚
         if (!IsCookable(held.ingredient)) {
             return ActionResult{ ActionCode::InvalidItem, 0 };
         }
@@ -234,11 +234,11 @@ namespace kitchen {
         if (content_.kind != ItemKind::Ingredient) return;
         if (heat_phase_ != HeatPhase::Heating && heat_phase_ != HeatPhase::Ready) return;
 
-        // Ê±¼äÍêÈ«ÓÉÍâ²¿´«Èë£¬Â¯×Ó×Ô¼º²»Î¬»¤Ê±ÖÓ£¬ÔİÍ£Ê±×ÔÈ»¾ÍÍ£×¡ÁË¡£
+        // æ—¶é—´å®Œå…¨ç”±å¤–éƒ¨ä¼ å…¥ï¼Œç‚‰å­è‡ªå·±ä¸ç»´æŠ¤æ—¶é’Ÿï¼Œæš‚åœæ—¶è‡ªç„¶å°±åœä½äº†ã€‚
         heat_elapsed_sec_ = nowSec - placed_at_sec_;
 
-        // ±ØĞëÏÈÅĞ 8 ÃëÔÙÅĞ 5 Ãë£ºÖ¡¼ä¸ô¶¶¶¯Ê±Ò»Ö¡¿ÉÄÜ¿ç¹ıÁ½¸öãĞÖµ£¬
-        // Ë³Ğò·´ÁË»á°ÑÒ»¿é½¹Ì¿±¨³É³ÉÆ·¡£
+        // å¿…é¡»å…ˆåˆ¤ 8 ç§’å†åˆ¤ 5 ç§’ï¼šå¸§é—´éš”æŠ–åŠ¨æ—¶ä¸€å¸§å¯èƒ½è·¨è¿‡ä¸¤ä¸ªé˜ˆå€¼ï¼Œ
+        // é¡ºåºåäº†ä¼šæŠŠä¸€å—ç„¦ç‚­æŠ¥æˆæˆå“ã€‚
         if (heat_elapsed_sec_ >= kStoveBurntSec) {
             heat_phase_ = HeatPhase::Burnt;
             content_.ingredient.state = FoodState::Burnt;
@@ -253,10 +253,10 @@ namespace kitchen {
         return buildSnapshot(0, heat_phase_, heat_elapsed_sec_);
     }
 
-// DONE(A): ×°ÅÌÌ¨¡¢À¬»øÍ°ºÍ³ö²Í¿Ú¡£
-// ×°ÅÌÌ¨ÏÈ·ÅÅÌ£¬ÊÖ³ÖÊ³²Ä²ÅÄÜÍùÅÌÖĞ¼ÓÈëÒ»·İ£»³É¹¦¼ÓÈëºó²ÅÇå¿ÕÊÖ³ÖÊ³²Ä¡£
-// ¿ÕÊÖ¿ÉÈ¡×ßÕûÅÌ¡£Ã»ÓĞÅÌ»òÌ¨ÃæÒÑÂúÊ±±£ÁôÔ­×´Ì¬²¢¸ø³ö·´À¡¡£
-// À¬»øÍ°¿É¶ªÆúÊÖÀïµÄÊ³²Ä»òÕûÅÌ¡£³ö²Í¿ÚÖ»×÷ÎªµØÍ¼¹¤Î»£¬ÅĞ²Ë¡¢ÊÕÅÌºÍµÃ·ÖÓÉ B Ğ­µ÷¡£
+// DONE(A): è£…ç›˜å°ã€åƒåœ¾æ¡¶å’Œå‡ºé¤å£ã€‚
+// è£…ç›˜å°å…ˆæ”¾ç›˜ï¼Œæ‰‹æŒé£Ÿææ‰èƒ½å¾€ç›˜ä¸­åŠ å…¥ä¸€ä»½ï¼›æˆåŠŸåŠ å…¥åæ‰æ¸…ç©ºæ‰‹æŒé£Ÿæã€‚
+// ç©ºæ‰‹å¯å–èµ°æ•´ç›˜ã€‚æ²¡æœ‰ç›˜æˆ–å°é¢å·²æ»¡æ—¶ä¿ç•™åŸçŠ¶æ€å¹¶ç»™å‡ºåé¦ˆã€‚
+// åƒåœ¾æ¡¶å¯ä¸¢å¼ƒæ‰‹é‡Œçš„é£Ÿææˆ–æ•´ç›˜ã€‚å‡ºé¤å£åªä½œä¸ºåœ°å›¾å·¥ä½ï¼Œåˆ¤èœã€æ”¶ç›˜å’Œå¾—åˆ†ç”± B åè°ƒã€‚
     PlatingStation::PlatingStation(GridPos pos) : Station(pos, StationKind::PlatingTable) {}
 
     ActionResult PlatingStation::interact(Player& player, double /*nowSec*/) {
@@ -266,7 +266,7 @@ namespace kitchen {
             if (content_.kind == ItemKind::None) {
                 return ActionResult{ ActionCode::StationEmpty, 0 };
             }
-            pickUpTo(player);  // ¿ÕÊÖÈ¡×ßÕûÅÌ
+            pickUpTo(player);  // ç©ºæ‰‹å–èµ°æ•´ç›˜
             return ActionResult{ ActionCode::Ok, 0 };
         }
 
@@ -274,16 +274,16 @@ namespace kitchen {
             if (content_.kind != ItemKind::None) {
                 return ActionResult{ ActionCode::StationOccupied, 0 };
             }
-            putDownFrom(player);  // µÚÒ»²½£ºÏÈ°Ñ¿ÕÅÌ·ÅÏÂ
+            putDownFrom(player);  // ç¬¬ä¸€æ­¥ï¼šå…ˆæŠŠç©ºç›˜æ”¾ä¸‹
             return ActionResult{ ActionCode::Ok, 0 };
         }
 
-        // ÊÖÉÏÊÇÊ³²Ä£¬±ØĞëÒÑ¾­ÓĞÅÌÔÚÌ¨ÉÏ²ÅÄÜÍùÀï¼Ó¡£
+        // æ‰‹ä¸Šæ˜¯é£Ÿæï¼Œå¿…é¡»å·²ç»æœ‰ç›˜åœ¨å°ä¸Šæ‰èƒ½å¾€é‡ŒåŠ ã€‚
         if (content_.kind != ItemKind::Plate) {
             return ActionResult{ ActionCode::NeedPlate, 0 };
         }
-        // Ö»ÇåÊÖ³ÖÊ³²Ä£¬ÅÌºÍÒÑ×°ÈëµÄÊ³²Ä¶¼ÁôÔÚÌ¨ÃæÉÏ£¬
-        // ÕâÑùÉ³À­ÕâÖÖÁ½·İÊ³²ÄµÄ²Ë¿ÉÒÔ·ÖÁ½´Î¼Ó½øÈ¥¡£
+        // åªæ¸…æ‰‹æŒé£Ÿæï¼Œç›˜å’Œå·²è£…å…¥çš„é£Ÿæéƒ½ç•™åœ¨å°é¢ä¸Šï¼Œ
+        // è¿™æ ·æ²™æ‹‰è¿™ç§ä¸¤ä»½é£Ÿæçš„èœå¯ä»¥åˆ†ä¸¤æ¬¡åŠ è¿›å»ã€‚
         content_.plate.ingredients.push_back(held.ingredient);
         player.clearHeldItem();
         return ActionResult{ ActionCode::Ok, 0 };
@@ -299,7 +299,7 @@ namespace kitchen {
         if (player.heldItem().kind == ItemKind::None) {
             return ActionResult{ ActionCode::EmptyHands, 0 };
         }
-        player.clearHeldItem();  // Ê³²ÄºÍÕûÅÌ¶¼Ö±½ÓÏú»Ù
+        player.clearHeldItem();  // é£Ÿæå’Œæ•´ç›˜éƒ½ç›´æ¥é”€æ¯
         return ActionResult{ ActionCode::Ok, 0 };
     }
 
@@ -310,8 +310,8 @@ namespace kitchen {
     ServeStation::ServeStation(GridPos pos) : Station(pos, StationKind::Serve) {}
 
     ActionResult ServeStation::interact(Player& player, double /*nowSec*/) {
-        // B »áÏÈÓÃ stationAhead() ÈÏ³ö³ö²Í¿Ú²¢×Ô¼º×ß³ö²ÍÁ÷³Ì£¬
-        // Õı³£Á÷³ÌÏÂ²»»áµ÷µ½ÕâÀï¡£·µ»Ø Ok Ö»ÊÇ¶µµ×£¬¾ø²»ÄÜÔÚÕâÀï¶¯Íæ¼ÒµÄÅÌ¡£
+        // B ä¼šå…ˆç”¨ stationAhead() è®¤å‡ºå‡ºé¤å£å¹¶è‡ªå·±èµ°å‡ºé¤æµç¨‹ï¼Œ
+        // æ­£å¸¸æµç¨‹ä¸‹ä¸ä¼šè°ƒåˆ°è¿™é‡Œã€‚è¿”å› Ok åªæ˜¯å…œåº•ï¼Œç»ä¸èƒ½åœ¨è¿™é‡ŒåŠ¨ç©å®¶çš„ç›˜ã€‚
         (void)player;
         return ActionResult{ ActionCode::Ok, 0 };
     }
@@ -346,10 +346,10 @@ namespace kitchen {
         case 'X':
             return std::make_unique<TrashStation>(pos);
         default:
-            return nullptr;  // '#' Ç½¡¢'.' µØÃæºÍÆäËûÎ´Öª×Ö·û¶¼²»Éú³É¹¤Î»
+            return nullptr;  // '#' å¢™ã€'.' åœ°é¢å’Œå…¶ä»–æœªçŸ¥å­—ç¬¦éƒ½ä¸ç”Ÿæˆå·¥ä½
         }
     }
 
 } // namespace kitchen
-// Ê×ÂÖ×ÔÑé£ºÇĞ·¬ÇÑÈı´Î²Å³É¹¦£»µÚ 5 Ãë¿ÉÈ¡ÊìÊ³¡¢µÚ 8 ÃëÈ¡µ½ÉÕ½¹Ê³²Ä£»
-// Ê§°ÜµÄ·ÅÖÃ²»»áÍÌÎïÆ·¡£³É¹¦×°ÅÌºó£¬Ê³²ÄÖ»ÔÚÅÌÀï³öÏÖÒ»´Î¡£
+// é¦–è½®è‡ªéªŒï¼šåˆ‡ç•ªèŒ„ä¸‰æ¬¡æ‰æˆåŠŸï¼›ç¬¬ 5 ç§’å¯å–ç†Ÿé£Ÿã€ç¬¬ 8 ç§’å–åˆ°çƒ§ç„¦é£Ÿæï¼›
+// å¤±è´¥çš„æ”¾ç½®ä¸ä¼šåç‰©å“ã€‚æˆåŠŸè£…ç›˜åï¼Œé£Ÿæåªåœ¨ç›˜é‡Œå‡ºç°ä¸€æ¬¡ã€‚
