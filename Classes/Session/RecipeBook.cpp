@@ -7,7 +7,6 @@
 using namespace kitchen;
 
 
-// TODO(B): 先做番茄汤判定，再补齐其余两道菜。
 // 配方约定：
 //   TomatoSoup   = Tomato + Cooked，1 份，40 分。
 //   Salad        = Tomato + Chopped 和 Lettuce + Chopped，各 1 份，20 分。
@@ -18,7 +17,13 @@ std::map<DishId, Recipe> recipes = {
     {DishId::Salad, Recipe{{{FoodType::Tomato, FoodState::Chopped},
                             {FoodType::Lettuce, FoodState::Chopped}},
                            20}},
-    {DishId::BakedPotato, Recipe{{{FoodType::Potato, FoodState::Cooked}}, 30}} };
+    {DishId::BakedPotato, Recipe{{{FoodType::Potato, FoodState::Cooked}}, 30}},
+    {DishId::Steak, Recipe{{{FoodType::Beef, FoodState::Cooked}}, 45}},
+    {DishId::TomatoPotatoBeefStew,
+     Recipe{{{FoodType::Tomato, FoodState::Cooked},
+             {FoodType::Potato, FoodState::Cooked},
+             {FoodType::Beef, FoodState::Cooked}}, 80}}
+};
 
 
 
