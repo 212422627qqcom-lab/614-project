@@ -530,6 +530,7 @@ cocos2d::Color4F stationColor(StationKind kind) {
         case StationKind::Counter:      return cocos2d::Color4F(0.50f, 0.52f, 0.56f, 1.0f);
         case StationKind::Serve:        return cocos2d::Color4F(0.85f, 0.66f, 0.18f, 1.0f);
         case StationKind::Trash:        return cocos2d::Color4F(0.25f, 0.27f, 0.30f, 1.0f);
+        case StationKind::BeefBox:      return cocos2d::Color4F(0.58f, 0.16f, 0.24f, 1.0f);
         default:                        return cocos2d::Color4F(0.20f, 0.20f, 0.20f, 1.0f);
     }
 }
@@ -546,6 +547,7 @@ std::string stationShortName(StationKind kind) {
         case StationKind::Counter:      return "台面";
         case StationKind::Serve:        return "出餐";
         case StationKind::Trash:        return "垃圾";
+        case StationKind::BeefBox:      return "牛肉";
         default:                        return "";
     }
 }
@@ -561,6 +563,7 @@ cocos2d::Color4F ingredientColor(const Ingredient& ing) {
         case FoodType::Tomato:  return cocos2d::Color4F(0.95f, 0.25f, 0.22f, 1.0f);
         case FoodType::Lettuce: return cocos2d::Color4F(0.35f, 0.85f, 0.40f, 1.0f);
         case FoodType::Potato:  return cocos2d::Color4F(0.84f, 0.69f, 0.42f, 1.0f);
+        case FoodType::Beef:    return cocos2d::Color4F(0.68f, 0.18f, 0.24f, 1.0f);
         default:                return cocos2d::Color4F::WHITE;
     }
 }
@@ -837,8 +840,12 @@ void GameScene::render(const GameSnapshot& state) {
             const cocos2d::Vec2 itemCenter(bl.x + tileSize_ * 0.5f, bl.y + tileSize_ * 0.48f);
             drawItemVisual(dynamicNode_, st.item, itemCenter, tileSize_ * 0.22f);
 
+            std::string stationItemText = describeItem(st.item);
+            if (st.item.kind == ItemKind::Plate && st.item.plate.ingredients.size() >= 2) {
+                stationItemText = "盘(" + std::to_string(st.item.plate.ingredients.size()) + "料)";
+            }
             auto* itemLbl = cocos2d::Label::createWithSystemFont(
-                describeItem(st.item), kUiFont, std::max(8.0f, tagFont * 0.82f));
+                stationItemText, kUiFont, std::max(8.0f, tagFont * 0.82f));
             itemLbl->setPosition(cocos2d::Vec2(bl.x + tileSize_ * 0.5f, bl.y + tileSize_ * 0.24f));
             itemLbl->setColor(cocos2d::Color3B(255, 250, 220));
             dynamicLabelsNode_->addChild(itemLbl);
@@ -951,14 +958,16 @@ void GameScene::drawItemVisual(cocos2d::DrawNode* canvas, const ItemSnapshot& it
         canvas->drawCircle(center, radius * 1.15f, 0.0f, 20, false,
                            cocos2d::Color4F(0.40f, 0.45f, 0.55f, 1.0f));
         const std::size_t count = item.plate.ingredients.size();
+        const float dotRadius = (count >= 3) ? radius * 0.44f : radius * 0.55f;
+        const float dotStep = (count >= 3) ? radius * 0.58f : radius * 0.70f;
         for (std::size_t i = 0; i < count; ++i) {
             const float offset = (count == 1)
                                      ? 0.0f
                                      : (static_cast<float>(i) - 0.5f * static_cast<float>(count - 1)) *
-                                           radius * 0.7f;
+                                           dotStep;
             canvas->drawSolidCircle(
                 cocos2d::Vec2(center.x + offset, center.y),
-                radius * 0.55f, 0.0f, 12, ingredientColor(item.plate.ingredients[i]));
+                dotRadius, 0.0f, 12, ingredientColor(item.plate.ingredients[i]));
         }
     }
 }

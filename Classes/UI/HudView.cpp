@@ -106,8 +106,9 @@ void HudView::attachTo(cocos2d::Node& parent) {
     const float cardHeight = barHeight - 14.0f * scale;
     const float cardBottomY = barBottomY + 7.0f * scale;
 
-    const float titleFont = std::max(11.0f, 15.0f * scale);
-    const float detailFont = std::max(10.0f, 13.0f * scale);
+    const float titleFont = std::max(10.5f, 14.0f * scale);
+    const float detailFont = std::max(10.0f, 12.5f * scale);
+    const float recipeFont = std::max(9.5f, 12.0f * scale);
 
     for (std::size_t i = 0; i < kMaxOrderCards; ++i) {
         OrderCardSlot& slot = orderCards_[i];
@@ -127,21 +128,22 @@ void HudView::attachTo(cocos2d::Node& parent) {
 
         slot.titleLabel = cocos2d::Label::createWithSystemFont("", kUiFont, titleFont);
         slot.titleLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-        slot.titleLabel->setPosition(cocos2d::Vec2(8.0f * scale, cardHeight * 0.76f));
+        slot.titleLabel->setPosition(cocos2d::Vec2(7.0f * scale, cardHeight * 0.79f));
         slot.titleLabel->setColor(cocos2d::Color3B::WHITE);
         slot.root->addChild(slot.titleLabel);
 
         slot.timerLabel = cocos2d::Label::createWithSystemFont("", kUiFont, detailFont);
         slot.timerLabel->setAnchorPoint(cocos2d::Vec2(1.0f, 0.5f));
-        slot.timerLabel->setPosition(cocos2d::Vec2(cardWidth - 8.0f * scale, cardHeight * 0.76f));
+        slot.timerLabel->setPosition(cocos2d::Vec2(cardWidth - 7.0f * scale, cardHeight * 0.79f));
         slot.timerLabel->setColor(cocos2d::Color3B(175, 240, 195));
         slot.root->addChild(slot.timerLabel);
 
-        slot.recipeLabel = cocos2d::Label::createWithSystemFont("", kUiFont, detailFont);
+        slot.recipeLabel = cocos2d::Label::createWithSystemFont("", kUiFont, recipeFont);
         slot.recipeLabel->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
-        slot.recipeLabel->setPosition(cocos2d::Vec2(8.0f * scale, cardHeight * 0.32f));
+        slot.recipeLabel->setPosition(cocos2d::Vec2(7.0f * scale, cardHeight * 0.34f));
         slot.recipeLabel->setColor(cocos2d::Color3B(215, 225, 235));
-        slot.recipeLabel->setDimensions(cardWidth - 16.0f * scale, cardHeight * 0.45f);
+        slot.recipeLabel->setDimensions(cardWidth - 14.0f * scale, cardHeight * 0.54f);
+        slot.recipeLabel->setVerticalAlignment(cocos2d::TextVAlignment::CENTER);
         slot.root->addChild(slot.recipeLabel);
     }
 
@@ -263,6 +265,10 @@ std::string HudView::dishName(DishId dish) {
             return "田园沙拉";
         case DishId::BakedPotato:
             return "烤土豆";
+        case DishId::Steak:
+            return "牛排";
+        case DishId::TomatoPotatoBeefStew:
+            return "番茄土豆牛腩";
         default:
             return "未知菜品";
     }
@@ -276,6 +282,8 @@ std::string HudView::foodName(FoodType type) {
             return "生菜";
         case FoodType::Potato:
             return "土豆";
+        case FoodType::Beef:
+            return "牛肉";
         default:
             return "食材";
     }

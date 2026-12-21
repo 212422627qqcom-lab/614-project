@@ -87,7 +87,7 @@ private:
 
         auto* heading = cocos2d::Label::createWithSystemFont(
             "操作与菜谱说明", kUiFont, 30.0f * scale);
-        heading->setPosition(cocos2d::Vec2(centerX, centerY + 150.0f * scale));
+        heading->setPosition(cocos2d::Vec2(centerX, centerY + 195.0f * scale));
         heading->setColor(cocos2d::Color3B(255, 224, 130));
         helpLayer_->addChild(heading);
 
@@ -101,11 +101,13 @@ private:
             "  灶台加热：5 秒完成，8 秒烧焦（烧焦菜品无法出餐，请丢进垃圾桶）\n"
             "  番茄汤（40分）：番茄(切配 -> 加热) 装盘\n"
             "  田园沙拉（20分）：番茄(切配) + 生菜(切配) 装盘\n"
-            "  烤土豆（30分）：土豆(直接加热) 装盘";
+            "  烤土豆（30分）：土豆(直接加热) 装盘\n"
+            "  牛排（45分）：生牛肉直接加热后装盘\n"
+            "  番茄土豆牛腩（80分）：番茄切配后加热，土豆和牛肉分别直接加热，三份熟食材装入同一盘";
 
         auto* body = cocos2d::Label::createWithSystemFont(
-            helpText, kUiFont, 17.0f * scale);
-        body->setPosition(cocos2d::Vec2(centerX, centerY - 10.0f * scale));
+            helpText, kUiFont, 15.5f * scale);
+        body->setPosition(cocos2d::Vec2(centerX, centerY + 5.0f * scale));
         body->setColor(cocos2d::Color3B(230, 238, 248));
         helpLayer_->addChild(body);
 
@@ -115,7 +117,7 @@ private:
                 helpLayer_->setVisible(false);
             });
         auto* closeMenu = cocos2d::Menu::create(closeBtn, nullptr);
-        closeMenu->setPosition(cocos2d::Vec2(centerX, centerY - 190.0f * scale));
+        closeMenu->setPosition(cocos2d::Vec2(centerX, centerY - 210.0f * scale));
         helpLayer_->addChild(closeMenu);
     }
 
@@ -154,7 +156,7 @@ public:
                 enterLevel(1);
             });
         auto* level2Btn = makeMenuButton(
-            "关卡 2：分隔厨房（烤土豆 / 田园沙拉）", btnFont,
+            "关卡 2：分隔厨房（牛排 / 烤土豆 / 番茄土豆牛腩 / 沙拉）", 22.0f * scale,
             cocos2d::Color3B(140, 210, 255),
             [this](cocos2d::Ref* /*sender*/) {
                 enterLevel(2);
