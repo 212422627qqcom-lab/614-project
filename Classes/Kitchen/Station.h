@@ -51,7 +51,7 @@ namespace kitchen {
         ItemSnapshot content_{};  // 台面槽位；盘也放在这里（content_.kind == ItemKind::Plate）
     };
 
-    // 取料箱（番茄 / 生菜 / 土豆）和盘架：无限供应，不占用台面槽位。
+    // 取料箱（番茄 / 生菜 / 土豆 / 牛肉）和盘架：无限供应，不占用台面槽位。
     class SupplyStation final : public Station {
     public:
         SupplyStation(GridPos pos, StationKind kind, const ItemSnapshot& supply);
@@ -70,7 +70,7 @@ namespace kitchen {
         StationSnapshot snapshot() const override;
     };
 
-    // 切配台：只收生食材，切三下变 Chopped，进度留在台面上。
+    // 切配台：只收可切的生食材（番茄 / 生菜 / 土豆），切三下变 Chopped，进度留在台面上。
     class CuttingStation final : public Station {
     public:
         explicit CuttingStation(GridPos pos);
@@ -82,7 +82,7 @@ namespace kitchen {
         int cut_steps_ = 0;  // 0~3，到 3 封顶
     };
 
-    // 炉子：只收"切好的番茄"或"生土豆"，5 秒熟、8 秒烧焦。
+    // 炉子：只收 kCookableRules 登记的组合（切好的番茄、生土豆、生牛肉），5 秒熟、8 秒烧焦。
     class StoveStation final : public Station {
     public:
         explicit StoveStation(GridPos pos);

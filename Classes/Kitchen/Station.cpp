@@ -17,17 +17,40 @@ namespace kitchen {
         // 不需要回来改任何判断逻辑。
         //   切好的番茄 -> 熟的番茄（番茄汤的原料）
         //   生土豆     -> 熟的土豆（烤土豆的原料）
+        //   生牛肉     -> 熟的牛肉（牛排、番茄土豆牛腩的原料）
         // 生番茄故意不收：直接加热 5 秒会得到"熟的番茄"，
         // 看起来能交、其实是错的菜，必须在这里拦住。
         constexpr CookRule kCookableRules[] = {
             { FoodType::Tomato, FoodState::Chopped },
             { FoodType::Potato, FoodState::Raw },
+            { FoodType::Beef, FoodState::Raw },
         };
 
         // 查表判断这份食材能否放进炉子。只做查询，不改变任何状态。
         bool IsCookable(const Ingredient& food) {
             for (const CookRule& rule : kCookableRules) {
                 if (rule.type == food.type && rule.state == food.state) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 能被切配台切开的食材。牛肉故意不在表里：没有任何菜谱使用
+        // "切牛肉"，切了只会产出没有用途的道具，所以在放上砧板那一步就拦住。
+        constexpr FoodType kCuttableTypes[] = {
+            FoodType::Tomato,
+            FoodType::Lettuce,
+            FoodType::Potato,
+        };
+
+        // 只有生食材能切；熟的和焦的再切没有意义。
+        bool IsCuttable(const Ingredient& food) {
+            if (food.state != FoodState::Raw) {
+                return false;
+            }
+            for (const FoodType type : kCuttableTypes) {
+                if (type == food.type) {
                     return true;
                 }
             }
@@ -151,8 +174,10 @@ namespace kitchen {
             if (held.kind == ItemKind::None) {
                 return ActionResult{ ActionCode::StationEmpty, 0 };
             }
-            // 菜板只收生食材：盘放不上来，熟的和焦的也没必要再切。
-            if (held.kind != ItemKind::Ingredient || held.ingredient.state != FoodState::Raw) {
+            // 菜板只收可切的生食材：盘放不上来，熟的和焦的没必要再切，
+            // 生牛肉这类没有切配用途的也拒收。判断在 putDownFrom 之前，
+            // 所以拒收时手里的东西原样留在手上。
+            if (held.kind != ItemKind::Ingredient || !IsCuttable(held.ingredient)) {
                 return ActionResult{ ActionCode::InvalidItem, 0 };
             }
             putDownFrom(player);
@@ -331,6 +356,9 @@ namespace kitchen {
         case 'P':
             return std::make_unique<SupplyStation>(pos, StationKind::PotatoBox,
                 makeIngredient(FoodType::Potato));
+        case 'M':
+            return std::make_unique<SupplyStation>(pos, StationKind::BeefBox,
+                makeIngredient(FoodType::Beef));
         case 'B':
             return std::make_unique<SupplyStation>(pos, StationKind::PlateRack, makePlate());
         case 'C':
