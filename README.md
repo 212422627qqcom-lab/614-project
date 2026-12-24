@@ -1,36 +1,79 @@
-# 614-project
+# 限时餐厅 · Kitchen 614
 
-Cocos2d-x 4.0 限时餐厅课程项目。当前是工程骨架，运行后显示 **Kitchen Prototype**。公共头文件和三人联调说明已经放入项目。
+《程序设计范式》三人课程项目。使用 C++ 与 Cocos2d-x 4.0 开发的单人厨房游戏。玩家在两张地图上取料、加工、装盘和交付，倒计时结束时达到目标分即可过关。
 
-## Windows 构建
+[项目报告](docs/project-report.md) · [第三方库与素材](docs/third-party.md) · [测试代码](tests/) · [提交记录](https://github.com/212422627qqcom-lab/614-project/commits/main/)
 
-安装 Visual Studio 2026 的「使用 C++ 的桌面开发」工作负载，包含 Windows SDK 和 C++ CMake 工具。使用 **Win32（x86）** 目标与 SDK 的预编译依赖对应。
+## 启动与操作
 
-准备完整的 Cocos2d-x 4.0 SDK。本机已准备在 `D:\Cocos2d-x\cocos2d-x-cocos2d-x-4.0`。队友可使用自己的 SDK 路径。同一目录下应有 `cocos/CMakeLists.txt` 和 `external/CMakeLists.txt`。如果从 GitHub 获取，请使用 [4.0 源码包](https://codeload.github.com/cocos2d/cocos2d-x/zip/refs/tags/cocos2d-x-4.0) 和 [匹配的 metal-support-22 依赖包](https://codeload.github.com/cocos2d/cocos2d-x-3rd-party-libs-bin/zip/metal-support-22)。解压源码后，将依赖包最外层目录内的内容解压到 SDK 的 `external/` 下。
+拿到 Windows 成品包后，先完整解压，进入 `Kitchen614` 文件夹双击 `Kitchen614.exe`。保留同目录下的 DLL 和 `Resources`。当前窗口标题为 `Kitchen Prototype`。源码包需按下文编译。
 
-在团队仓库根目录打开 PowerShell。将第一行换成自己电脑上的 SDK 路径。
+| 按键 | 操作 |
+|---|---|
+| WASD 或方向键 | 移动或转向。朝工位方向按一次，即可面向它 |
+| E | 取放物品、装盘、交付或丢弃 |
+| 空格 | 面向切菜台按三次完成切配 |
+| Esc | 暂停或继续。暂停菜单还可重开或返回选关 |
+
+**第一次玩建议选第一关。** 从盘架取盘，放在装盘台。取番茄放到切菜台，切三次后取出，放入炉子。满 5 秒取出，满 8 秒就会烧焦。将熟番茄放进盘里，再拿起整盘到出餐口交付，得 40 分。等烤土豆订单出现，再做一盘烤土豆即可达到 60 分目标。计时结束后显示结果。
+
+## 菜谱与关卡
+
+| 菜品 | 每盘配方，各一份 | 分数 |
+|---|---|---:|
+| 番茄汤 | 切好再加热的番茄 | 40 |
+| 田园沙拉 | 切好的番茄、切好的生菜 | 20 |
+| 烤土豆 | 生土豆直接加热 | 30 |
+| 牛排 | 生牛肉直接加热 | 45 |
+| 番茄土豆牛腩 | 番茄切好再加热，土豆、牛肉分别直接加热，三份熟食装入同一盘 | 80 |
+
+| 关卡 | 时限 | 目标 | 发单顺序 |
+|---|---:|---:|---|
+| 标准厨房 | 180 秒 | 60 分 | 番茄汤、烤土豆、田园沙拉、番茄汤、烤土豆 |
+| 分隔厨房 | 150 秒 | 75 分 | 烤土豆、牛排、番茄土豆牛腩、田园沙拉、烤土豆 |
+
+每次只能手持一件物品。装盘顺序不限，数量和加工状态必须完全匹配。同时最多三张订单，同菜优先完成最早发出的有效订单。到达截止时刻即失效。交错菜不会收盘或加分，可在垃圾桶丢弃。暂停会冻结关卡、订单和炉子。
+
+## 从源码构建
+
+本机验证环境为 Windows、Visual Studio 2026 Community、MSVC x86 工具链、Windows SDK、CMake 4.3 和 Cocos2d-x 4.0。安装 Visual Studio 的“使用 C++ 的桌面开发”工作负载及 CMake 工具。预编译依赖使用 Win32（x86）。
+
+1. 准备 [Cocos2d-x 4.0 源码](https://codeload.github.com/cocos2d/cocos2d-x/zip/refs/tags/cocos2d-x-4.0) 和 [metal-support-22 外部依赖](https://codeload.github.com/cocos2d/cocos2d-x-3rd-party-libs-bin/zip/metal-support-22)。将依赖包顶层目录内的内容放进 SDK 的 `external`。确保 SDK 下有 `cocos/CMakeLists.txt` 和 `external/CMakeLists.txt`。SDK 独立于本仓库。
+2. 在仓库根目录启动 PowerShell，按实际安装位置修改第一行。首次构建需编译引擎。
 
 ```powershell
 $sdk = 'D:\Cocos2d-x\cocos2d-x-cocos2d-x-4.0'
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
 $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 $cmake = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
-
 & $cmake -S . -B build -G 'Visual Studio 18 2026' -A Win32 '-DCMAKE_POLICY_VERSION_MINIMUM=3.5' "-DCOCOS2DX_ROOT_PATH=$sdk"
-& $cmake --build build --config Debug --target Kitchen614
+& $cmake --build build --config Release --target Kitchen614
+& .\build\bin\Kitchen614\Release\Kitchen614.exe
 ```
 
-打开 `build/Kitchen614.slnx`，选择 **Debug | Win32**，按 **F5**。也可以直接运行 `build/bin/Kitchen614/Debug/Kitchen614.exe`，它的 DLL 和 `Resources/` 与程序放在一起。
+若有其他电脑生成的 CMake 缓存，可改用新的构建目录并同步修改启动路径。缺少 DLL 时先确认已完整解压，再核对 [Microsoft x86 运行库](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)。
 
-## 三人开工入口
+## 测试
 
-| 负责人 | 文件 | 本轮任务 |
+输入测试在上述 PowerShell 会话执行。厨房测试在 VS 的 **x86 Native Tools Command Prompt** 中从仓库根目录执行。
+
+```powershell
+& $cmake --build build --config Release --target InputControllerTest
+& .\build\Release\InputControllerTest.exe
+```
+
+```bat
+if not exist build mkdir build
+cl /nologo /EHsc /utf-8 /IClasses tests\test_kitchen.cpp Classes\Kitchen\KitchenWorld.cpp Classes\Kitchen\Player.cpp Classes\Kitchen\Station.cpp /Fo:build\ /Fe:build\KitchenTest.exe
+build\KitchenTest.exe
+```
+
+## 分工与代码入口
+
+| 成员 | 主要目录 | 职责 |
 |---|---|---|
-| A | `Classes/Kitchen/` | 从 `KitchenWorld` 接入，按 `Player`、`Station` 文件中的注释实现玩家和工位 |
-| B | `Classes/Common/KitchenTypes.h`、`Classes/Session/GameSession.h` | 维护共用数据，接通菜谱、订单和整局规则 |
-| C | `Classes/Scenes/`、`Classes/Input/`、`Classes/UI/` | 按骨架注释开发场景、键盘输入和 HUD，先用假快照验证画面 |
+| A · xuaton | [Kitchen](Classes/Kitchen/) | 移动、碰撞、手持物、工位行为、加工计时 |
+| B · lucas | [Common](Classes/Common/) 和 [Session](Classes/Session/) | 公共类型、关卡、配方、订单、出餐计分、状态管理 |
+| C · qianfanhuo666 | [Scenes](Classes/Scenes/)、[Input](Classes/Input/)、[UI](Classes/UI/) | 菜单、键盘、绘制、订单卡与反馈 |
 
-具体字段、方法和首轮番茄汤验收流程见 [ABC 联调接口约定](docs/interface-contract.md)。
-每人分工和各模块的检查办法见 [文件归属与验收清单](docs/file-ownership.md)。
-
-新增 .cpp 文件时，将它加入 `CMakeLists.txt` 的 `GAME_SOURCE` 列表。生成文件在 `build/` 下，该目录已被 Git 忽略。
+`proj.win32` 提供 Windows 入口，`Classes/AppDelegate.cpp` 创建主菜单。`docs` 下早期接口和更新清单保留开发过程，当前玩法以项目报告和实际关卡配置为准。AI 使用范围见报告，问答材料在公开仓库外单独整理。
