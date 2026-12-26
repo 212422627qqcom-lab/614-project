@@ -191,6 +191,9 @@ if(NOT ANDROID)
     if(MSVC)
         target_compile_options(${APP_NAME} PRIVATE /utf-8)
     endif()
+    enable_testing()
+    add_subdirectory(tests)
+
     add_executable(InputControllerTest
         tests/InputControllerTest.cpp
         Classes/Input/InputController.cpp
