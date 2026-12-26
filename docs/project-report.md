@@ -19,7 +19,7 @@
 |---|---|---|
 | A · xuaton | 厨房世界、玩家、工位和加工 | 5b4cb65、4eed0b1 |
 | B · lucas | 公共数据、关卡、配方、订单和会话 | ad6d2dc、b5aa2de、5db6816 |
-| C · qianfanhuo666 | 场景、输入、订单卡和反馈 | b948ea9、9acc5e0、36ea772 |
+| C · qianfanhuo666 | 菜单、输入、场景渲染、订单卡和反馈 | 3e91fe4、b948ea9、9acc5e0 |
 
 ### 建议验收路径
 
@@ -87,7 +87,10 @@ GameScene 通过会话适配层提交命令，每帧推进游戏时间并读取�
 | LevelLoader | loadLevel 函数按编号填充 LevelConfig。无效编号返回 false，原输出不被覆盖 |
 | OrderManager | 消费出单计划，维护活动订单，处理过期、按编号完成和订单快照 |
 | RecipeBook | 用同一配方表完成判菜、分数查询和订单卡原料查询 |
-| GameScene / HudView | 根据快照绘制工位、手持物、剩余时间和分数，呈现操作反馈 |
+| InputController | 维护按住键集合屏蔽长按连发，按游戏阶段把键码翻译为 GameCommand，零规则指针便于独立单测 |
+| ISessionBridge | 纯虚会话适配接口，通过依赖倒置隔离 GameScene 与 GameSession，支持联调与独立自测零侵入切换 |
+| GameScene | 继承 cocos2d::Scene 作为总调度场景，负责动静分离绘图、Y 轴坐标翻转、同场景暂停/结算浮层与离场防卡键 |
+| HudView / MenuScenes | 组合挂载 root_ 与 3 槽订单卡对象池，提供双行独立提示与 7 个静态译名函数；菜单类藏于匿名命名空间，仅暴露工厂函数 |
 
 ### 为什么工位要用多态
 
@@ -101,6 +104,18 @@ Station
 ```
 
 出餐是一个跨模块操作。GameSession 先识别 Serve，协调菜谱、活动订单和积分，再通知厨房收盘。工位对象不直接改写订单表。
+
+### 为什么表现层要引入抽象适配层与组合式 HUD
+
+GameScene 不直接依赖 B 的 GameSession，而是只持有纯虚基类指针 `std::unique_ptr<ISessionBridge>`。四个核心方法设为纯虚（`= 0`）以在编译期强制子类完整履约，析构函数声明为 `virtual` 以防止通过基类指针销毁子类时发生内存泄漏。开发期接入内置 `MockSessionBridge` 独立验证全部界面和边界提示，联调时通过对象适配器 `RealSessionBridge` 组合真实 `GameSession`，仅切换一行宏开关（`KITCHEN_USE_REAL_SESSION` `0 → 1`），整套渲染与交互代码零改动通过。
+
+```text
+GameScene ──► <<abstract>> ISessionBridge (virtual ~ISessionBridge)
+                   ├─ RealSessionBridge final  (组合 GameSession，联调模式)
+                   └─ MockSessionBridge final  (内置轻量模拟，独立自验)
+```
+
+在界面组织上，HudView 刻意不继承 `cocos2d::Node`，而是采用组合（`attachTo(Node&)` 挂载透明容器 `root_`），既使头文件保持前向声明、避免包含庞大的 `cocos2d.h`，又允许 `GameScene` 按值持有 `HudView hud_` 免去堆分配；顶部订单卡使用 `std::array<OrderCardSlot, 3>` 预创建复用，底部操作反馈与超时警告分设两行独立 Label 防止互相覆盖；暂停与结算界面采用同场景 `LayerColor` 浮层而非 `replaceScene`，确保 `GameScene` 及其持有的 `session_` 在暂停期间不被销毁。同时，`GameScene` 明确区分了三类内存所有权：`unique_ptr` 独占多态会话、值成员内嵌 `input_`/`hud_`、非所有权观察裸指针引用已交由 Cocos2d-x 引用计数树管理的渲染节点，避免双重释放。
 
 ## 04　订单、判菜与整局状态
 
@@ -144,14 +159,18 @@ NotStarted → Playing ⇄ Paused
 | vector 迭代器 | Session/OrderManager.cpp | erase 返回下一有效位置，连续两个过期订单也不会漏掉第二个 |
 | unique_ptr 与移动语义 | Kitchen/KitchenWorld.h、.cpp | 不同派生对象可由同一容器独占管理，避免对象切片，重置时按所有权释放 |
 | 函数重载 | Kitchen/Station.cpp | makeIngredient 既支持只给种类并默认生食，也支持明确传入状态 |
-| Lambda 回调 | Scenes/MenuScenes.cpp | 关卡按钮绑定不同关卡编号，复用按钮创建逻辑 |
+| Lambda 回调 | Scenes/MenuScenes.cpp、GameScene.cpp | 关卡与浮层按钮绑定不同关卡号或命令，按键监听按需捕获 `[this]` 复用调度逻辑 |
+| 纯虚接口与虚析构 | Scenes/GameScene.h | `ISessionBridge` 强制实现类履约，虚析构保障多态 `unique_ptr` 安全释放整局会话 |
+| unordered_set 与 std::array | Input/InputController.h、UI/HudView.h | `unordered_set<int>` 实现 O(1) 按键防连发；定长 `std::array` 构建 3 槽订单卡对象池，60FPS 零重复创建 |
+| 前向声明与匿名命名空间 | UI/HudView.h、Scenes/MenuScenes.cpp | 头文件以 `class Label;` 等前向声明隔离引擎头；菜单类隐藏在 `.cpp` 匿名命名空间，只暴露工厂函数 |
+| override、const 与 static 纯函数 | Scenes/GameScene.h、UI/HudView.h | `override` 防止生命周期重写签名错误；7 个 `public static` 译名函数供 HUD 与场景复用，保持单一事实来源 |
 
 ### 扩展案例：增加牛肉、牛排和番茄土豆牛腩
 
 1. B 在 Common/KitchenTypes.h 约定 Beef、BeefBox 与两道菜品 ID，在 LevelLoader.h 以 M 标记供应点，加入出单计划。
 2. A 在 makeStation 复用 SupplyStation，给炉子接收表增加生牛肉。切配台拒绝牛肉，失败时保留手中物品。
 3. B 在 RecipeBook 的配方表登记熟牛肉 45 分、三份熟食组合 80 分。原有计数匹配支持不同装盘顺序。
-4. C 为供应点和食材增加显示规则，更新订单卡、菜名及帮助说明。
+4. C 仅在 `GameScene.cpp`（补充 `BeefBox` 配色/简称、`Beef` 食材色与 3 料盘圆点紧凑排布）、`HudView.cpp`（补充 2 道菜名与 1 种食材名，`formatRecipe` 自动兼容 3 料拼接）和 `MenuScenes.cpp`（更新帮助页说明与第 2 关文案）做增量映射，4 个 C 头文件、输入控制器与主循环均零改动。
 
 这次扩展保留了订单生成算法、移动碰撞和计分流程。代价是菜单帮助文字与配方表分别维护，调整数值时需要一起复核。当前第一关选关文字遗漏了烤土豆，实际订单以 LevelLoader.h 为准。
 
@@ -178,6 +197,8 @@ Git 历史保留分工和合并过程。可运行 git log --oneline --graph --al
 
 ### AI 使用与来源
 
-B 使用 Codex 辅助划分接口、搭建工程、解释和检查 Session 逻辑、补充公共类型、生成牛肉配方和关卡配置、编写临时验证程序、整理注释及文档。涉及 Common/KitchenTypes.h、Session 下四组文件、CMake 工程、README 和 docs。具体问答与模块对照保存在独立课程附件，未公开私人会话。A、C 的个人 AI 使用情况需由本人另行说明。
+B 使用 Codex 辅助划分接口、搭建工程、解释和检查 Session 逻辑、补充公共类型、生成牛肉配方和关卡配置、编写临时验证程序、整理注释及文档。涉及 Common/KitchenTypes.h、Session 下四组文件、CMake 工程、README 和 docs。具体问答与模块对照保存在独立课程附件，未公开私人会话。
+
+C 使用 Antigravity 辅助拆解 C 模块架构、编写并调试 InputController、HudView、GameScene（含 ISessionBridge 适配层）、MenuScenes、AppDelegate 启动入口及 InputControllerTest 单元测试，并在联调与扩展阶段协助接入真实 GameSession、排查 MSVC UTF-8 编码（`/utf-8`）与命名冲突（C2872）、补充牛肉相关视觉映射及完善报告 C 部分内容。具体游戏开发对话记录已另行导出为独立课程附件保存，未公开在代码仓库中。A 的个人 AI 使用情况需由本人另行说明。
 
 玩法来源为课程选题二。引擎、模板、运行库、图片和字体的出处与许可范围见 [第三方说明](third-party.md) 和 [声明附录](third-party-notices.txt)。项目未把引擎源码复制进团队业务模块。
