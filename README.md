@@ -1,6 +1,6 @@
 # 限时餐厅 · Kitchen 614
 
-**[下载 Windows 游戏 v1.0.0](https://github.com/212422627qqcom-lab/614-project/releases/download/v1.0.0/Kitchen614-Windows-x86.zip)** · [项目报告 PDF](https://github.com/212422627qqcom-lab/614-project/releases/download/v1.0.0/Kitchen614-Report.pdf) · [发布页](https://github.com/212422627qqcom-lab/614-project/releases/tag/v1.0.0)
+**[下载 Windows 游戏 v1.0.1](https://github.com/212422627qqcom-lab/614-project/releases/download/v1.0.1/Kitchen614-Windows-x86.zip)** · [项目报告 PDF](https://github.com/212422627qqcom-lab/614-project/releases/download/v1.0.1/Kitchen614-Report.pdf) · [发布页](https://github.com/212422627qqcom-lab/614-project/releases/tag/v1.0.1)
 
 《程序设计范式》三人课程项目。使用 C++ 与 Cocos2d-x 4.0 开发的单人厨房游戏。玩家在两张地图上取料、加工、装盘和交付，倒计时结束时达到目标分即可过关。
 
@@ -56,6 +56,36 @@ $cmake = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\c
 若有其他电脑生成的 CMake 缓存，可改用新的构建目录并同步修改启动路径。缺少 DLL 时先确认已完整解压，再核对 [Microsoft x86 运行库](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist)。
 
 ## 测试
+
+### B 的规则测试（四组，17 个用例）
+
+先在上面的 PowerShell 会话中设置 `$cmake`。若已配置主工程，在项目根目录执行以下命令。测试通过公开接口调用生产代码，无需启动游戏窗口。
+
+```powershell
+$ctest = Join-Path (Split-Path $cmake) 'ctest.exe'
+& $cmake --build build --config Release --target RuleTests
+& $ctest --test-dir build -C Release -L rules -V
+```
+
+没有安装 Cocos2d-x SDK 时，保留 Visual Studio 的 C++ 工具链和 CMake 即可。在根目录单独配置 tests，使用不同的构建目录。
+
+```powershell
+$ctest = Join-Path (Split-Path $cmake) 'ctest.exe'
+& $cmake -S tests -B build/rules -G 'Visual Studio 18 2026' -A Win32
+& $cmake --build build/rules --config Release --target RuleTests
+& $ctest --test-dir build/rules -C Release -L rules -V
+```
+
+| 测试程序 | 用例数 | 验证内容 |
+|---|---:|---|
+| [RecipeBookTest](tests/RecipeBookTest.cpp) | 4 | 五道菜的得分与配方、换序、重复数量、错误状态 |
+| [LevelLoaderTest](tests/LevelLoaderTest.cpp) | 3 | 出生点、时限、发单计划、无效编号 |
+| [OrderManagerTest](tests/OrderManagerTest.cpp) | 5 | 同菜优先级、超时边界、满单跳过、跨帧与重置 |
+| [GameSessionTest](tests/GameSessionTest.cpp) | 5 | 真实厨房交互、暂停、交付失败保盘、达标与重开 |
+
+前三组是单元测试，最后一组是整局集成测试。CTest 汇总的是 4 个程序，详细输出中的每条 [PASS] 对应一个用例。失败时查看 [FAIL]、文件行号和条件。只演示订单逻辑时，可在最后一条命令后追加 `-R OrderManagerTest`。
+
+### 输入与厨房测试
 
 输入测试在上述 PowerShell 会话执行。厨房测试在 VS 的 **x86 Native Tools Command Prompt** 中从仓库根目录执行。
 
