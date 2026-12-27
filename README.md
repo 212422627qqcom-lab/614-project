@@ -4,7 +4,7 @@
 
 《程序设计范式》三人课程项目。使用 C++ 与 Cocos2d-x 4.0 开发的单人厨房游戏。玩家在两张地图上取料、加工、装盘和交付，倒计时结束时达到目标分即可过关。
 
-[项目报告](docs/project-report.md) · [第三方库与素材](docs/third-party.md) · [测试代码](tests/) · [提交记录](https://github.com/212422627qqcom-lab/614-project/commits/main/)
+[项目报告](docs/project-report.md) · [B 的 AI 代码问答（64 组，ZIP）](docs/B-AI-records.zip) · [第三方库与素材](docs/third-party.md) · [测试代码](tests/) · [提交记录](https://github.com/212422627qqcom-lab/614-project/commits/main/)
 
 ## 启动与操作
 

@@ -224,11 +224,11 @@ Git 历史保留分工和合并过程。可运行 git log --oneline --graph --al
 
 ### 交付物与版本
 
-GitHub 发布页提供游戏压缩包和项目报告，源代码可通过同一版本标签下载。请完整解压游戏包并启动 Kitchen614.exe。v1.0.1 保留原有游戏规则，增加可复现的测试与说明。README 列出构建、运行和复核步骤。AI 对话通过课程渠道另行提供。
+GitHub 发布页提供游戏压缩包和项目报告，源代码可通过同一版本标签下载。请完整解压游戏包并启动 Kitchen614.exe。v1.0.1 保留原有游戏规则，增加可复现的测试与说明。README 列出构建、运行和复核步骤。B 的代码问答节选见下方附件。
 
 ### AI 使用与来源
 
-B 使用 Codex 辅助划分接口、搭建工程、解释和检查 Session 逻辑、补充公共类型、生成牛肉配方和关卡配置、编写临时验证程序和 tests 下的规则测试、整理注释及文档。涉及 Common/KitchenTypes.h、Session 下四组文件、CMake 工程、README 和 docs。具体问答与模块对照保存在独立课程附件，未公开私人会话。
+B 使用 Codex 辅助划分接口、搭建工程、解释和检查 Session 逻辑、补充公共类型、生成牛肉配方和关卡配置、编写临时验证程序和 tests 下的规则测试、整理注释及文档。涉及 Common/KitchenTypes.h、Session 下四组文件、CMake 工程、README 和 docs。[下载 B 的 AI 代码问答与模块对照（ZIP）](B-AI-records.zip)。附件按 7 个主题收录 64 组问答，解压后打开 B-问答记录.html 即可按主题浏览。
 
 C 使用 Antigravity 辅助拆解 C 模块架构、编写并调试 InputController、HudView、GameScene（含 ISessionBridge 适配层）、MenuScenes、AppDelegate 启动入口及 InputControllerTest 单元测试，并在联调与扩展阶段协助接入真实 GameSession、排查 MSVC UTF-8 编码（`/utf-8`）与命名冲突（C2872）、补充牛肉相关视觉映射及完善报告 C 部分内容。具体游戏开发对话记录已另行导出为独立课程附件保存，未公开在代码仓库中。A 的个人 AI 使用情况需由本人另行说明。
 
