@@ -230,7 +230,7 @@ GitHub 发布页提供游戏压缩包和项目报告，源代码可通过同一�
 
 B 使用 Codex 辅助划分接口、搭建工程、解释和检查 Session 逻辑、补充公共类型、生成牛肉配方和关卡配置、编写临时验证程序和 tests 下的规则测试、整理注释及文档。涉及 Common/KitchenTypes.h、Session 下四组文件、CMake 工程、README 和 docs。[下载 B 的 AI 代码问答与模块对照（ZIP）](B-AI-records.zip)。附件按 7 个主题收录 64 组问答，解压后打开 B-问答记录.html 即可按主题浏览。
 
-C 使用 Antigravity 辅助拆解 C 模块架构、编写并调试 InputController、HudView、GameScene（含 ISessionBridge 适配层）、MenuScenes、AppDelegate 启动入口及 InputControllerTest 单元测试，并在联调与扩展阶段协助接入真实 GameSession、排查 MSVC UTF-8 编码（`/utf-8`）与命名冲突（C2872）、补充牛肉相关视觉映射及完善报告 C 部分内容。具体游戏开发对话记录已另行导出为独立课程附件保存，未公开在代码仓库中。A 的个人 AI 使用情况需由本人另行说明。
+C 使用 Antigravity 辅助拆解 C 模块架构、编写并调试 InputController、HudView、GameScene（含 ISessionBridge 适配层）、MenuScenes、AppDelegate 启动入口及 InputControllerTest 单元测试，并在联调与扩展阶段协助接入真实 GameSession、排查 MSVC UTF-8 编码（`/utf-8`）与命名冲突（C2872）、补充牛肉相关视觉映射及完善报告 C 部分内容。[查看 C 的游戏开发核心对话记录（Markdown）](C-AI-records.md)（按 3 个开发阶段收录 18 轮核心设计与编码对话）。A 的 AI 使用记录见 [A-AI-records..md](A-AI-records..md)。
 
 
 玩法来源为课程选题二。引擎、模板、运行库、图片和字体的出处与许可范围见 [第三方说明](third-party.md) 和 [声明附录](third-party-notices.txt)。项目未把引擎源码复制进团队业务模块。
