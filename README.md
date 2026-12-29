@@ -85,6 +85,8 @@ $ctest = Join-Path (Split-Path $cmake) 'ctest.exe'
 
 前三组是单元测试，最后一组是整局集成测试。CTest 汇总的是 4 个程序，详细输出中的每条 [PASS] 对应一个用例。失败时查看 [FAIL]、文件行号和条件。只演示订单逻辑时，可在最后一条命令后追加 `-R OrderManagerTest`。
 
+日常回归测试时，可把 CTest 命令中的 `-V` 换成 `--output-on-failure`，只在测试失败时显示对应程序的详细输出。
+
 ### 输入与厨房测试
 
 输入测试在上述 PowerShell 会话执行。厨房测试在 VS 的 **x86 Native Tools Command Prompt** 中从仓库根目录执行。
